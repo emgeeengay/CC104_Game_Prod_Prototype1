@@ -107,8 +107,8 @@ function drawBubble(bubble) {
 
     ctx.save();
 
+    // Bubble interior
     ctx.beginPath();
-
     ctx.arc(
         bubble.x,
         bubble.y,
@@ -117,33 +117,53 @@ function drawBubble(bubble) {
         Math.PI * 2
     );
 
-    ctx.strokeStyle = bubble.color;
-    ctx.lineWidth = 2;
+    ctx.fillStyle = bubble.color;
+    ctx.globalAlpha = 0.16;
+    ctx.fill();
 
-    ctx.shadowBlur = 18;
+    // Main neon outline
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = bubble.color;
+    ctx.lineWidth = 3;
+
+    ctx.shadowBlur = 30;
     ctx.shadowColor = bubble.color;
 
     ctx.stroke();
 
-    // Small highlight
-
+    // Inner ring
     ctx.beginPath();
+    ctx.arc(
+        bubble.x,
+        bubble.y,
+        bubble.radius * 0.78,
+        0,
+        Math.PI * 2
+    );
 
+    ctx.strokeStyle = bubble.color;
+    ctx.lineWidth = 1;
+    ctx.globalAlpha = 0.45;
+    ctx.stroke();
+
+    // Glossy highlight
+    ctx.beginPath();
     ctx.arc(
         bubble.x - bubble.radius * 0.3,
         bubble.y - bubble.radius * 0.3,
-        3,
+        Math.max(2, bubble.radius * 0.12),
         0,
         Math.PI * 2
     );
 
     ctx.fillStyle = "#FFFFFF";
-    ctx.shadowBlur = 8;
+    ctx.globalAlpha = 1;
+    ctx.shadowBlur = 15;
+    ctx.shadowColor = "#FFFFFF";
     ctx.fill();
 
     ctx.restore();
 }
-
 
 // 6. PARTICLE EFFECT
 
