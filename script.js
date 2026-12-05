@@ -24,7 +24,7 @@ const overlayMessage = document.getElementById("overlayMessage");
 const startBtn = document.getElementById("startBtn");
 const restartBtn = document.getElementById("restartBtn");
 const soundBtn = document.getElementById("soundBtn");
-
+const pauseBtn = document.getElementById("pauseBtn");
 
 // 2. GAME VARIABLES
 
@@ -335,9 +335,9 @@ function updateStats() {
 
 function popBubble(event) {
 
-    if (!gameRunning) {
-        return;
-    }
+    if (!gameRunning || gamePaused) {
+    return;
+}
 
     const rect = canvas.getBoundingClientRect();
 
@@ -496,6 +496,27 @@ for (let i = bubbles.length - 1; i >= 0; i--) {
 
 }
 
+function togglePause() {
+
+    if (!gameRunning) {
+        return;
+    }
+
+    gamePaused = !gamePaused;
+
+    if (gamePaused) {
+
+        pauseBtn.textContent = "▶ Resume";
+        statusText.textContent = "GAME PAUSED";
+
+    } else {
+
+        pauseBtn.textContent = "Ⅱ Pause";
+        statusText.textContent = "POP THE BUBBLES!";
+
+    }
+
+}
 
 // 13. START GAME
 
@@ -567,6 +588,8 @@ function endGame() {
 // 15. BUTTON CONTROLS
 
 startBtn.addEventListener("click", startGame);
+
+pauseBtn.addEventListener("click", togglePause);
 
 restartBtn.addEventListener("click", startGame);
 
