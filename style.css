@@ -455,3 +455,73 @@ footer span {
 .arena .overlay {
     z-index: 3;
 }
+
+/* BOOSTER BUTTON */
+
+.booster-btn {
+    position: absolute;
+    bottom: 15px;
+    right: 15px;
+    z-index: 5;
+
+    width: 85px;
+    height: 85px;
+    border-radius: 50%;
+
+    border: 3px solid #555;
+    background: #151525;
+    color: white;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 3px;
+
+    font-family: 'Orbitron', sans-serif;
+    font-size: 9px;
+
+    cursor: not-allowed;
+    overflow: hidden;
+}
+
+.booster-icon {
+    font-size: 25px;
+}
+
+.booster-key {
+    font-size: 8px;
+    color: #aaa;
+}
+
+.booster-btn.ready {
+    border-color: #00f5ff;
+    color: #00f5ff;
+    cursor: pointer;
+    box-shadow: 0 0 20px #00f5ff;
+}
+
+.booster-btn.cooldown {
+    border-color: #ff00a8;
+    color: #ff00a8;
+}
+
+/* LOADING PROGRESS */
+
+.booster-btn::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(
+        #00f5ff var(--progress, 0%),
+        transparent 0
+    );
+    opacity: 0.25;
+    pointer-events: none;
+}
+
+.booster-btn span {
+    position: relative;
+    z-index: 1;
+}

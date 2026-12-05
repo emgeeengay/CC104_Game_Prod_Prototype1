@@ -45,6 +45,16 @@ let soundOn = true;
 let lastTime = 0;
 let spawnTimer = 0;
 let animationId = null;
+
+// BOOSTER VARIABLES
+
+const boosterBtn = document.getElementById("boosterBtn");
+const boosterText = document.getElementById("boosterText");
+
+let boosterReady = false;
+let boosterCooldown = 5;
+let boosterTimer = 0;
+const BOOSTER_COOLDOWN = 5;
 let audioContext = null;
 
 bestText.textContent = bestScore;
@@ -350,6 +360,98 @@ function updateStats() {
 
 }
 
+// BOOSTER COOLDOWN
+
+function updateBooster(deltaTime) {
+
+    if (boosterReady) return;
+
+    boosterTimer += deltaTime;
+
+    const progress = Math.min(
+        (boosterTimer / BOOSTER_COOLDOWN) * 100,
+        100
+    );
+
+    boosterBtn.style.setProperty(
+        "--progress",
+        progress + "%"
+    );
+
+    boosterText.textContent =
+        Math.ceil(BOOSTER_COOLDOWN - boosterTimer) + "s";
+
+    if (boosterTimer >= BOOSTER_COOLDOWN) {
+
+        boosterReady = true;
+
+        boosterBtn.disabled = false;
+        boosterBtn.classList.remove("cooldown");
+        boosterBtn.classList.add("ready");
+
+        boosterText.textContent = "READY";
+    }
+}
+
+
+// ACTIVATE BOOSTER
+
+function activateBooster() {
+
+    if (!gameRunning || gamePaused || !boosterReady) {
+        return;
+    }
+
+    if (bubbles.length === 0) {
+        return;
+    }
+
+    // POP ALL BUBBLES
+
+    bubbles.forEach(bubble => {
+
+        createParticles(
+            bubble.x,
+            bubble.y,
+            bubble.color
+        );
+
+        showPoints(
+            bubble.x,
+            bubble.y,
+            50 * combo
+        );
+
+        score += 50 * combo;
+
+    });
+
+    playPopSound();
+
+    bubbles = [];
+
+    combo = Math.min(combo + 1, 10);
+
+    level = Math.floor(score / 100) + 1;
+
+    updateStats();
+
+    statusText.textContent = "BOOSTER ACTIVATED!";
+
+    // START COOLDOWN AGAIN
+
+    boosterReady = false;
+    boosterTimer = 0;
+
+    boosterBtn.disabled = true;
+
+    boosterBtn.classList.remove("ready");
+    boosterBtn.classList.add("cooldown");
+
+    boosterText.textContent = "5s";
+
+    boosterBtn.style.setProperty("--progress", "0%");
+}
 
 // 11. POP BUBBLES
 
@@ -451,6 +553,7 @@ function gameLoop(timestamp) {
     // Countdown
 
     timeLeft -= deltaTime;
+    updateBooster(deltaTime);
 
     if (timeLeft <= 0) {
 
@@ -560,6 +663,20 @@ function startGame() {
     timeLeft = 30;
     combo = 1;
     level = 1;
+    
+    // RESET BOOSTER
+
+    boosterReady = false;
+    boosterTimer = 0;
+
+    boosterBtn.disabled = true;
+
+    boosterBtn.classList.remove("ready");
+    boosterBtn.classList.add("cooldown");
+
+    boosterText.textContent = "5s";
+
+    boosterBtn.style.setProperty("--progress", "0%");
 
     spawnTimer = 0;
     lastTime = 0;
@@ -623,6 +740,42 @@ pauseBtn.addEventListener("click", togglePause);
 restartBtn.addEventListener("click", startGame);
 
 canvas.addEventListener("pointerdown", popBubble);
+// BOOSTER BUTTON
+
+boosterBtn.addEventListener("click", activateBooster);
+
+// KEYBOARD SHORTCUTS
+
+window.addEventListener("keydown", function(event) {
+
+    // SHIFT = BOOSTER
+    if (event.key === "Shift") {
+        event.preventDefault();
+
+        if (!event.repeat) {
+            activateBooster();
+        }
+    }
+
+    // SPACE = PAUSE / RESUME
+    if (event.code === "Space") {
+        event.preventDefault();
+
+        if (!event.repeat) {
+            togglePause();
+        }
+    }
+
+    // R = RESTART GAME
+    if (event.key.toLowerCase() === "r") {
+        event.preventDefault();
+
+        if (!event.repeat) {
+            startGame();
+        }
+    }
+
+});
 
 soundBtn.addEventListener("click", function() {
 
