@@ -412,6 +412,12 @@ function gameLoop(timestamp) {
         return;
     }
 
+    if (gamePaused) {
+        draw();
+        animationId = requestAnimationFrame(gameLoop);
+        return;
+    }
+
     if (lastTime === 0) {
         lastTime = timestamp;
     }
@@ -539,6 +545,9 @@ function startGame() {
     lastTime = 0;
 
     gameRunning = true;
+    
+    gamePaused = false;
+pauseBtn.textContent = "Ⅱ Pause";
 
     updateStats();
 
