@@ -24,7 +24,7 @@ const overlayMessage = document.getElementById("overlayMessage");
 const startBtn = document.getElementById("startBtn");
 const restartBtn = document.getElementById("restartBtn");
 const soundBtn = document.getElementById("soundBtn");
-
+const pauseBtn = document.getElementById("pauseBtn");
 
 // 2. GAME VARIABLES
 
