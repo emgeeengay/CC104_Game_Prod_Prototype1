@@ -332,9 +332,9 @@ function updateStats() {
 
 function popBubble(event) {
 
-    if (!gameRunning) {
-        return;
-    }
+    if (!gameRunning || gamePaused) {
+    return;
+}
 
     const rect = canvas.getBoundingClientRect();
 
@@ -478,6 +478,27 @@ function gameLoop(timestamp) {
 
 }
 
+function togglePause() {
+
+    if (!gameRunning) {
+        return;
+    }
+
+    gamePaused = !gamePaused;
+
+    if (gamePaused) {
+
+        pauseBtn.textContent = "▶ Resume";
+        statusText.textContent = "GAME PAUSED";
+
+    } else {
+
+        pauseBtn.textContent = "Ⅱ Pause";
+        statusText.textContent = "POP THE BUBBLES!";
+
+    }
+
+}
 
 // 13. START GAME
 
@@ -549,6 +570,8 @@ function endGame() {
 // 15. BUTTON CONTROLS
 
 startBtn.addEventListener("click", startGame);
+
+pauseBtn.addEventListener("click", togglePause);
 
 restartBtn.addEventListener("click", startGame);
 
