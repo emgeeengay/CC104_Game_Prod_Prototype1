@@ -14,7 +14,6 @@ const scoreText = document.getElementById("score");
 const timeText = document.getElementById("time");
 const bestText = document.getElementById("best");
 const comboText = document.getElementById("combo");
-const levelText = document.getElementById("level");
 const statusText = document.getElementById("statusText");
 
 const overlay = document.getElementById("overlay");
@@ -35,12 +34,12 @@ let floatingTexts = [];
 let score = 0;
 let timeLeft = 30;
 let combo = 1;
-let level = 1;
 
 let bestScore = Number(localStorage.getItem("bubbleBest")) || 0;
 
 let gameRunning = false;
 let soundOn = true;
+let gamePaused = false;
 
 let lastTime = 0;
 let spawnTimer = 0;
@@ -104,7 +103,7 @@ function createBubble() {
         y: Math.random() * (height - maxRadius * 2) + maxRadius,
         radius: 8,
         maxRadius: maxRadius,
-        growthDuration: Math.random() * 2 + 4,
+        growthDuration: Math.random() * 2 + 6,
         age: 0,
         color: color
     });
@@ -356,10 +355,8 @@ function updateStats() {
     scoreText.textContent = score;
     timeText.textContent = Math.ceil(timeLeft);
     comboText.textContent = "x" + combo;
-    levelText.textContent = "LEVEL " + level;
 
 }
-
 // BOOSTER COOLDOWN
 
 function updateBooster(deltaTime) {
@@ -432,8 +429,6 @@ function activateBooster() {
 
     combo = Math.min(combo + 1, 10);
 
-    level = Math.floor(score / 100) + 1;
-
     updateStats();
 
     statusText.textContent = "BOOSTER ACTIVATED!";
@@ -503,10 +498,6 @@ function popBubble(event) {
 
             playPopSound();
 
-            // Level progression
-
-            level = Math.floor(score / 100) + 1;
-
             statusText.textContent = "KEEP POPPING!";
 
             updateStats();
@@ -567,22 +558,19 @@ function gameLoop(timestamp) {
 
     }
 
-    // Generate bubbles
+   // Generate bubbles
 
-    spawnTimer += deltaTime;
+spawnTimer += deltaTime;
 
-    const spawnDelay = Math.max(
-        0.25,
-        0.85 - level * 0.05
-    );
+const spawnDelay = .67;
 
-    if (spawnTimer >= spawnDelay) {
+if (spawnTimer >= spawnDelay) {
 
-        createBubble();
+    createBubble();
 
-        spawnTimer = 0;
+    spawnTimer = 0;
 
-    }
+}
 
    // Grow bubbles and burst them when their time expires.
 
@@ -662,7 +650,6 @@ function startGame() {
     score = 0;
     timeLeft = 30;
     combo = 1;
-    level = 1;
     
     // RESET BOOSTER
 
