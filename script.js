@@ -627,11 +627,11 @@ if (bubble.type === "timePenalty") {
     return;
 }
 
-            // Smaller bubbles give more points.
+            // COMBO SCORING: +1 TO +5 POINTS
 
-            let points = Math.round(50 - bubble.radius);
+            let points = Math.min(combo, 5);
 
-            points = points * combo;
+            points = Math.max(points, 1);
 
             score += points;
 
