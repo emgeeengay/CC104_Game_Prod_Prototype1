@@ -482,23 +482,26 @@ function activateBooster() {
         return;
     }
 
-    normalBubbles.forEach(bubble => {
+    
+const boosterPoints = Math.min(combo, 5);
 
-        createParticles(
-            bubble.x,
-            bubble.y,
-            bubble.color
-        );
+normalBubbles.forEach(bubble => {
 
-        showPoints(
-            bubble.x,
-            bubble.y,
-            50 * combo
-        );
+    createParticles(
+        bubble.x,
+        bubble.y,
+        bubble.color
+    );
 
-        score += 50 * combo;
+    showPoints(
+        bubble.x,
+        bubble.y,
+        boosterPoints
+    );
 
-    });
+    score += boosterPoints;
+
+});
 
     playPopSound();
 
@@ -508,7 +511,7 @@ function activateBooster() {
 
     boosterStock--;
 
-    combo = Math.min(combo + 1, 10);
+    combo = Math.min(combo + 1, 5);
 
     updateStats();
     updateBooster();
@@ -649,7 +652,7 @@ if (bubble.type === "timePenalty") {
 
             bubbles.splice(i, 1);
 
-            combo = Math.min(combo + 1, 10);
+            combo = Math.min(combo + 1, 5);
 
             playPopSound();
 
