@@ -212,11 +212,12 @@ if (bubble.type === "timeBonus" || bubble.type === "timePenalty") {
     ctx.shadowBlur = bubble.radius * 0.5;
     ctx.shadowColor = bubble.color;
 
-    ctx.fillText(bubble.label, bubble.x, bubble.y);
+       ctx.fillText(bubble.label, bubble.x, bubble.y);
 }
 
+ctx.restore();
+
 }
-    ctx.restore();
 
 
 
