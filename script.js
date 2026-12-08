@@ -196,27 +196,28 @@ function drawBubble(bubble) {
     ctx.shadowColor = "#FFFFFF";
     ctx.fill();
 
-    // SPECIAL BUBBLE LABEL
+    
+// SPECIAL BUBBLE LABEL - FOLLOWS BUBBLE GROWTH
 
 if (bubble.type === "timeBonus" || bubble.type === "timePenalty") {
 
-    ctx.globalAlpha = 1;
+    const growth = bubble.radius / bubble.maxRadius;
+
+    ctx.globalAlpha = Math.min(1, growth + 0.2);
     ctx.fillStyle = "#FFFFFF";
-    ctx.font = "bold 17px Orbitron, sans-serif";
+    ctx.font = `bold ${Math.max(10, bubble.radius * 0.65)}px Orbitron, sans-serif`;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
 
-    ctx.shadowBlur = 12;
+    ctx.shadowBlur = bubble.radius * 0.5;
     ctx.shadowColor = bubble.color;
 
-    ctx.fillText(
-        bubble.label,
-        bubble.x,
-        bubble.y
-    );
+    ctx.fillText(bubble.label, bubble.x, bubble.y);
+}
+
 }
     ctx.restore();
-}
+
 
 
 // 6. PARTICLE EFFECT
@@ -444,10 +445,8 @@ function createRainbowBubble() {
 }
 
 // CREATE SPECIAL TIME BUBBLES
-
 function createTimeBubble() {
-
-    const isBonus = Math.random() < 0.5;
+    const isBonus = Math.random() < 0.35;
     const radius = 30;
 
     bubbles.push({
@@ -460,12 +459,11 @@ function createTimeBubble() {
         age: 0,
 
         type: isBonus ? "timeBonus" : "timePenalty",
-
         color: isBonus ? "#39FF14" : "#FF6B00",
-
         label: isBonus ? "+5" : "-10"
     });
 }
+
 
 // ACTIVATE BOOSTER
 
@@ -709,12 +707,9 @@ rainbowSpawnTimer += deltaTime;
 
 specialSpawnTimer += deltaTime;
 
-if (specialSpawnTimer >= 7) {
-
+if (specialSpawnTimer >= 3) {
     specialSpawnTimer = 0;
-
     createTimeBubble();
-
 }
 
 updateBooster();
