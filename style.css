@@ -539,3 +539,44 @@ footer span {
     color: #FF6B00;
     box-shadow: 0 0 20px #FF6B00;
 }
+
+.overlay-bubble {
+    width: 90px;
+    height: 90px;
+    margin: 0 auto 15px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 2px solid #00F5FF;
+    box-shadow: 0 0 20px #00F5FF;
+}
+
+.overlay-bubble img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.brand-icon {
+    width: 90px;
+    height: 90px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 2px solid var(--cyan);
+    box-shadow: 0 0 20px var(--cyan);
+    animation: none !important;
+    transform: none !important;
+}
+
+.brand-icon img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.brand-text {
+    display: flex;
+    flex-direction: column;
+}
