@@ -766,21 +766,22 @@ for (let i = bubbles.length - 1; i >= 0; i--) {
 
     bubble.radius = 8 + (bubble.maxRadius - 8) * progress;
 
-    // Automatically burst expired bubbles.
+// Automatically burst expired bubbles.
 
-    if (bubble.age >= bubble.growthDuration) {
+if (bubble.age >= bubble.growthDuration) {
 
-        createParticles(
-            bubble.x,
-            bubble.y,
-            bubble.color
-        );
+    createParticles(
+        bubble.x,
+        bubble.y,
+        bubble.color
+    );
 
-        bubbles.splice(i, 1);
+    bubbles.splice(i, 1);
 
+    if (bubble.type !== "timePenalty" && bubble.type !== "timeBonus") {
         combo = 1;
-
     }
+}
 
 }
 
