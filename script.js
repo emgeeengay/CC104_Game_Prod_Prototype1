@@ -51,9 +51,9 @@ const boosterBtn = document.getElementById("boosterBtn");
 const boosterText = document.getElementById("boosterText");
 
 let boosterReady = false;
-let boosterCooldown = 5;
-let boosterTimer = 0;
-const BOOSTER_COOLDOWN = 5;
+let boosterStock = 0;
+const MAX_BOOSTERS = 5;
+let rainbowSpawnTimer = 0;
 let audioContext = null;
 
 bestText.textContent = bestScore;
@@ -112,6 +112,7 @@ function createBubble() {
 
 // 5. DRAW BUBBLES
 
+
 function drawBubble(bubble) {
 
     ctx.save();
@@ -126,17 +127,40 @@ function drawBubble(bubble) {
         Math.PI * 2
     );
 
-    ctx.fillStyle = bubble.color;
-    ctx.globalAlpha = 0.16;
+    if (bubble.type === "rainbow") {
+        const yellowGradient = ctx.createRadialGradient(
+            bubble.x - bubble.radius * 0.3,
+            bubble.y - bubble.radius * 0.3,
+            2,
+            bubble.x,
+            bubble.y,
+            bubble.radius
+        );
+
+        yellowGradient.addColorStop(0, "#FFFFB3");
+        yellowGradient.addColorStop(0.5, "#FFD700");
+        yellowGradient.addColorStop(1, "#FF8C00");
+
+        ctx.fillStyle = yellowGradient;
+    } else {
+        ctx.fillStyle = bubble.color;
+    }
+
+    ctx.globalAlpha = 0.22;
     ctx.fill();
 
     // Main neon outline
     ctx.globalAlpha = 1;
-    ctx.strokeStyle = bubble.color;
+    ctx.strokeStyle = bubble.type === "rainbow"
+        ? "#FFD700"
+        : bubble.color;
+
     ctx.lineWidth = 3;
 
     ctx.shadowBlur = 30;
-    ctx.shadowColor = bubble.color;
+    ctx.shadowColor = bubble.type === "rainbow"
+        ? "#FFD700"
+        : bubble.color;
 
     ctx.stroke();
 
@@ -173,6 +197,7 @@ function drawBubble(bubble) {
 
     ctx.restore();
 }
+
 
 // 6. PARTICLE EFFECT
 
@@ -357,55 +382,65 @@ function updateStats() {
     comboText.textContent = "x" + combo;
 
 }
-// BOOSTER COOLDOWN
+// BOOSTER STOCK
 
-function updateBooster(deltaTime) {
+function updateBooster() {
+    boosterReady = boosterStock > 0;
 
-    if (boosterReady) return;
+    boosterBtn.disabled = !boosterReady || !gameRunning || gamePaused;
 
-    boosterTimer += deltaTime;
+    boosterBtn.classList.toggle("ready", boosterReady);
+    boosterBtn.classList.toggle("cooldown", !boosterReady);
 
-    const progress = Math.min(
-        (boosterTimer / BOOSTER_COOLDOWN) * 100,
-        100
-    );
+    boosterText.textContent = boosterStock + "/5";
 
     boosterBtn.style.setProperty(
         "--progress",
-        progress + "%"
+        (boosterStock / MAX_BOOSTERS * 100) + "%"
     );
-
-    boosterText.textContent =
-        Math.ceil(BOOSTER_COOLDOWN - boosterTimer) + "s";
-
-    if (boosterTimer >= BOOSTER_COOLDOWN) {
-
-        boosterReady = true;
-
-        boosterBtn.disabled = false;
-        boosterBtn.classList.remove("cooldown");
-        boosterBtn.classList.add("ready");
-
-        boosterText.textContent = "READY";
-    }
 }
 
+// CREATE RAINBOW BUBBLE
+
+function createRainbowBubble() {
+    if (bubbles.some(bubble => bubble.type === "rainbow")) {
+        return;
+    }
+
+    const radius = 24;
+
+    bubbles.push({
+        x: Math.random() * Math.max(1, width - radius * 2) + radius,
+        y: Math.random() * Math.max(1, height - radius * 2) + radius,
+        radius: 8,
+        maxRadius: radius,
+        growthDuration: 8,
+        age: 0,
+        color: "#ffffff",
+        type: "rainbow"
+    });
+
+    statusText.textContent = "RAINBOW BUBBLE! POP IT!";
+}
 
 // ACTIVATE BOOSTER
 
 function activateBooster() {
 
-    if (!gameRunning || gamePaused || !boosterReady) {
+    if (!gameRunning || gamePaused || boosterStock <= 0) {
         return;
     }
 
-    if (bubbles.length === 0) {
+    const normalBubbles = bubbles.filter(
+        bubble => bubble.type !== "rainbow"
+    );
+
+    if (normalBubbles.length === 0) {
+        statusText.textContent = "NO NORMAL BUBBLES TO BOOST!";
         return;
     }
 
-    // POP ALL BUBBLES
-
-    bubbles.forEach(bubble => {
+    normalBubbles.forEach(bubble => {
 
         createParticles(
             bubble.x,
@@ -425,28 +460,21 @@ function activateBooster() {
 
     playPopSound();
 
-    bubbles = [];
+    bubbles = bubbles.filter(
+        bubble => bubble.type === "rainbow"
+    );
+
+    boosterStock--;
 
     combo = Math.min(combo + 1, 10);
 
     updateStats();
+    updateBooster();
 
-    statusText.textContent = "BOOSTER ACTIVATED!";
-
-    // START COOLDOWN AGAIN
-
-    boosterReady = false;
-    boosterTimer = 0;
-
-    boosterBtn.disabled = true;
-
-    boosterBtn.classList.remove("ready");
-    boosterBtn.classList.add("cooldown");
-
-    boosterText.textContent = "5s";
-
-    boosterBtn.style.setProperty("--progress", "0%");
+    statusText.textContent =
+        "BOOSTER USED! " + boosterStock + "/5 LEFT.";
 }
+
 
 // 11. POP BUBBLES
 
@@ -471,6 +499,38 @@ function popBubble(event) {
         const distance = Math.sqrt(dx * dx + dy * dy);
 
         if (distance <= bubble.radius) {
+
+            if (bubble.type === "rainbow") {
+
+    bubbles.splice(i, 1);
+
+    createParticles(
+        bubble.x,
+        bubble.y,
+        "#ff55ee"
+    );
+
+    if (boosterStock < MAX_BOOSTERS) {
+
+        boosterStock++;
+
+        statusText.textContent =
+            "RAINBOW POP! BOOSTER +1 (" + boosterStock + "/5)";
+
+    } else {
+
+        statusText.textContent =
+            "BOOSTER STOCK FULL! USE SHIFT FIRST!";
+
+    }
+
+    playPopSound();
+
+    updateBooster();
+    updateStats();
+
+    return;
+}
 
             // Smaller bubbles give more points.
 
@@ -541,10 +601,22 @@ function gameLoop(timestamp) {
 
     deltaTime = Math.min(deltaTime, 0.05);
 
+
     // Countdown
 
-    timeLeft -= deltaTime;
-    updateBooster(deltaTime);
+timeLeft -= deltaTime;
+
+rainbowSpawnTimer += deltaTime;
+
+updateBooster();
+
+if (rainbowSpawnTimer >= 10) {
+
+    rainbowSpawnTimer -= 10;
+
+    createRainbowBubble();
+
+}
 
     if (timeLeft <= 0) {
 
@@ -635,6 +707,7 @@ function togglePause() {
 
 }
 
+
 // 13. START GAME
 
 function startGame() {
@@ -650,37 +723,29 @@ function startGame() {
     score = 0;
     timeLeft = 30;
     combo = 1;
-    
-    // RESET BOOSTER
 
+    // RESET BOOSTER STOCK AND RAINBOW TIMER
+
+    boosterStock = 0;
     boosterReady = false;
-    boosterTimer = 0;
-
-    boosterBtn.disabled = true;
-
-    boosterBtn.classList.remove("ready");
-    boosterBtn.classList.add("cooldown");
-
-    boosterText.textContent = "5s";
-
-    boosterBtn.style.setProperty("--progress", "0%");
+    rainbowSpawnTimer = 0;
 
     spawnTimer = 0;
     lastTime = 0;
 
     gameRunning = true;
-    
     gamePaused = false;
-pauseBtn.textContent = "Ⅱ Pause";
+
+    pauseBtn.textContent = "Ⅱ Pause";
 
     updateStats();
+    updateBooster();
 
     statusText.textContent = "POP THE BUBBLES!";
 
     overlay.classList.add("hidden");
 
     animationId = requestAnimationFrame(gameLoop);
-
 }
 
 
