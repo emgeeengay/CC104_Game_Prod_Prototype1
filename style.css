@@ -525,3 +525,17 @@ footer span {
     position: relative;
     z-index: 1;
 }
+
+/* SPECIAL TIME BUBBLES */
+
+.time-bonus {
+    border: 3px solid #39FF14;
+    color: #39FF14;
+    box-shadow: 0 0 20px #39FF14;
+}
+
+.time-penalty {
+    border: 3px solid #FF6B00;
+    color: #FF6B00;
+    box-shadow: 0 0 20px #FF6B00;
+}

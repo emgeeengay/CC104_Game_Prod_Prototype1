@@ -54,6 +54,7 @@ let boosterReady = false;
 let boosterStock = 0;
 const MAX_BOOSTERS = 5;
 let rainbowSpawnTimer = 0;
+let specialSpawnTimer = 0;
 let audioContext = null;
 
 bestText.textContent = bestScore;
@@ -195,6 +196,25 @@ function drawBubble(bubble) {
     ctx.shadowColor = "#FFFFFF";
     ctx.fill();
 
+    // SPECIAL BUBBLE LABEL
+
+if (bubble.type === "timeBonus" || bubble.type === "timePenalty") {
+
+    ctx.globalAlpha = 1;
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "bold 17px Orbitron, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+
+    ctx.shadowBlur = 12;
+    ctx.shadowColor = bubble.color;
+
+    ctx.fillText(
+        bubble.label,
+        bubble.x,
+        bubble.y
+    );
+}
     ctx.restore();
 }
 
@@ -423,6 +443,30 @@ function createRainbowBubble() {
     statusText.textContent = "RAINBOW BUBBLE! POP IT!";
 }
 
+// CREATE SPECIAL TIME BUBBLES
+
+function createTimeBubble() {
+
+    const isBonus = Math.random() < 0.5;
+    const radius = 30;
+
+    bubbles.push({
+        x: Math.random() * Math.max(1, width - radius * 2) + radius,
+        y: Math.random() * Math.max(1, height - radius * 2) + radius,
+
+        radius: 8,
+        maxRadius: radius,
+        growthDuration: 8,
+        age: 0,
+
+        type: isBonus ? "timeBonus" : "timePenalty",
+
+        color: isBonus ? "#39FF14" : "#FF6B00",
+
+        label: isBonus ? "+5" : "-10"
+    });
+}
+
 // ACTIVATE BOOSTER
 
 function activateBooster() {
@@ -500,6 +544,59 @@ function popBubble(event) {
 
         if (distance <= bubble.radius) {
 
+            // TIME BONUS +5 SECONDS
+
+if (bubble.type === "timeBonus") {
+
+    timeLeft += 5;
+
+    createParticles(
+        bubble.x,
+        bubble.y,
+        "#39FF14"
+    );
+
+    bubbles.splice(i, 1);
+
+    statusText.textContent = "TIME BONUS! +5 SECONDS!";
+
+    playPopSound();
+    updateStats();
+
+    return;
+}
+
+// TIME PENALTY -10 SECONDS
+
+if (bubble.type === "timePenalty") {
+
+    timeLeft -= 10;
+
+    createParticles(
+        bubble.x,
+        bubble.y,
+        "#FF6B00"
+    );
+
+    bubbles.splice(i, 1);
+
+    statusText.textContent = "TIME PENALTY! -10 SECONDS!";
+
+    playPopSound();
+
+    if (timeLeft <= 0) {
+
+        timeLeft = 0;
+        updateStats();
+        endGame();
+
+        return;
+    }
+
+    updateStats();
+
+    return;
+}
             if (bubble.type === "rainbow") {
 
     bubbles.splice(i, 1);
@@ -607,6 +704,18 @@ function gameLoop(timestamp) {
 timeLeft -= deltaTime;
 
 rainbowSpawnTimer += deltaTime;
+
+// SPECIAL BUBBLE SPAWNING
+
+specialSpawnTimer += deltaTime;
+
+if (specialSpawnTimer >= 7) {
+
+    specialSpawnTimer = 0;
+
+    createTimeBubble();
+
+}
 
 updateBooster();
 
@@ -729,6 +838,7 @@ function startGame() {
     boosterStock = 0;
     boosterReady = false;
     rainbowSpawnTimer = 0;
+    specialSpawnTimer = 0;
 
     spawnTimer = 0;
     lastTime = 0;
