@@ -53,7 +53,7 @@ const boosterText = document.getElementById("boosterText");
 let boosterReady = false;
 let boosterStock = 0;
 const MAX_BOOSTERS = 5;
-let rainbowSpawnTimer = 0;
+let goldenSpawnTimer = 0;
 let specialSpawnTimer = 0;
 let audioContext = null;
 
@@ -128,7 +128,7 @@ function drawBubble(bubble) {
         Math.PI * 2
     );
 
-    if (bubble.type === "rainbow") {
+    if (bubble.type === "golden") {
         const yellowGradient = ctx.createRadialGradient(
             bubble.x - bubble.radius * 0.3,
             bubble.y - bubble.radius * 0.3,
@@ -152,14 +152,14 @@ function drawBubble(bubble) {
 
     // Main neon outline
     ctx.globalAlpha = 1;
-    ctx.strokeStyle = bubble.type === "rainbow"
+    ctx.strokeStyle = bubble.type === "golden"
         ? "#FFD700"
         : bubble.color;
 
     ctx.lineWidth = 3;
 
     ctx.shadowBlur = 30;
-    ctx.shadowColor = bubble.type === "rainbow"
+    ctx.shadowColor = bubble.type === "golden"
         ? "#FFD700"
         : bubble.color;
 
@@ -422,10 +422,10 @@ function updateBooster() {
     );
 }
 
-// CREATE RAINBOW BUBBLE
+// CREATE GOLDEN BUBBLE
 
-function createRainbowBubble() {
-    if (bubbles.some(bubble => bubble.type === "rainbow")) {
+function createGoldenBubble() {
+    if (bubbles.some(bubble => bubble.type === "golden")) {
         return;
     }
 
@@ -439,10 +439,10 @@ function createRainbowBubble() {
         growthDuration: 8,
         age: 0,
         color: "#ffffff",
-        type: "rainbow"
+        type: "golden"
     });
 
-    statusText.textContent = "RAINBOW BUBBLE! POP IT!";
+    statusText.textContent = "GOLDEN BUBBLE! POP IT!";
 }
 
 // CREATE SPECIAL TIME BUBBLES
@@ -475,7 +475,7 @@ function activateBooster() {
     }
 
     const normalBubbles = bubbles.filter(
-        bubble => bubble.type !== "rainbow"
+        bubble => bubble.type !== "golden"
     );
 
     if (normalBubbles.length === 0) {
@@ -507,7 +507,7 @@ normalBubbles.forEach(bubble => {
     playPopSound();
 
     bubbles = bubbles.filter(
-        bubble => bubble.type === "rainbow"
+        bubble => bubble.type === "golden"
     );
 
     boosterStock--;
@@ -599,7 +599,7 @@ if (bubble.type === "timePenalty") {
 
     return;
 }
-            if (bubble.type === "rainbow") {
+            if (bubble.type === "golden") {
 
     bubbles.splice(i, 1);
 
@@ -614,7 +614,7 @@ if (bubble.type === "timePenalty") {
         boosterStock++;
 
         statusText.textContent =
-            "RAINBOW POP! BOOSTER +1 (" + boosterStock + "/5)";
+            "GOLDEN POP! BOOSTER +1 (" + boosterStock + "/5)";
 
     } else {
 
@@ -705,7 +705,7 @@ function gameLoop(timestamp) {
 
 timeLeft -= deltaTime;
 
-rainbowSpawnTimer += deltaTime;
+goldenSpawnTimer += deltaTime;
 
 // SPECIAL BUBBLE SPAWNING
 
@@ -718,11 +718,11 @@ if (specialSpawnTimer >= 3) {
 
 updateBooster();
 
-if (rainbowSpawnTimer >= 10) {
+if (goldenSpawnTimer >= 10) {
 
-    rainbowSpawnTimer -= 10;
+    goldenSpawnTimer -= 10;
 
-    createRainbowBubble();
+    createGoldenBubble();
 
 }
 
@@ -833,11 +833,11 @@ function startGame() {
     timeLeft = 30;
     combo = 1;
 
-    // RESET BOOSTER STOCK AND RAINBOW TIMER
+    // RESET BOOSTER STOCK AND GOLDEN TIMER
 
     boosterStock = 0;
     boosterReady = false;
-    rainbowSpawnTimer = 0;
+    goldenSpawnTimer = 0;
     specialSpawnTimer = 0;
 
     spawnTimer = 0;
